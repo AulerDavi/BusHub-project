@@ -1,0 +1,52 @@
+:root {
+  --fundo: #f5f7f8;
+  --superficie: #ffffff;
+  --texto: #1b2a33;
+  --texto-suave: #5b6b75;
+  --primaria: #0b5e73;
+  --primaria-escura: #084757;
+  --borda: #d8e0e4;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.6rem; margin: 0 0 0.5rem; }
+a { color: var(--primaria); }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+.topo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--primaria); color: #fff;
+}
+.marca { color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.menu, .conta { display: flex; align-items: center; gap: 0.25rem; }
+.menu { flex: 1; }
+
+.menu-link {
+  color: #e3f0f3; text-decoration: none;
+  padding: 0.4rem 0.75rem; border-radius: 6px;
+}
+.menu-link:hover { background: var(--primaria-escura); }
+.menu-link.ativo { background: var(--primaria-escura); color: #fff; font-weight: 600; }
+
+.botao {
+  background: #fff; color: var(--primaria); text-decoration: none;
+  padding: 0.4rem 0.9rem; border-radius: 6px; font-weight: 600;
+}
+.botao:hover { background: #e3f0f3; }
+
+a:focus-visible, button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+
+.conteudo { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+.aviso { color: var(--texto-suave); }
+.rodape { text-align: center; padding: 1rem; font-size: 0.85rem; color: var(--texto-suave); border-top: 1px solid var(--borda); }
+
+@media (max-width: 600px) {
+  .menu { order: 3; flex-basis: 100%; }
+  .conta { margin-left: auto; }
+}
