@@ -1,8 +1,17 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/auth.js'
 
 const linkClass = ({ isActive }) => (isActive ? 'menu-link ativo' : 'menu-link')
 
 export default function Layout() {
+  const { isAuthenticated, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function sair() {
+    navigate('/')
+    logout()
+  }
+
   return (
     <div className="app">
       <header className="topo">
@@ -15,8 +24,14 @@ export default function Layout() {
           <NavLink to="/alertas" className={linkClass}>Alertas</NavLink>
         </nav>
         <nav className="conta" aria-label="Conta">
-          <NavLink to="/login" className={linkClass}>Entrar</NavLink>
-          <NavLink to="/cadastro" className="botao">Cadastrar</NavLink>
+          {isAuthenticated ? (
+            <button type="button" className="botao" onClick={sair}>Sair</button>
+          ) : (
+            <>
+              <NavLink to="/login" className={linkClass}>Entrar</NavLink>
+              <NavLink to="/cadastro" className="botao">Cadastrar</NavLink>
+            </>
+          )}
         </nav>
       </header>
 
@@ -24,7 +39,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="rodape">Solução em Desenvolvimento</footer>
+      <footer className="rodape">MVP Residência Full Stack 5.0</footer>
     </div>
   )
 }
