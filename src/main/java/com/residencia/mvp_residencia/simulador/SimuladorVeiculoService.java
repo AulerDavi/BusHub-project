@@ -28,6 +28,7 @@ public class SimuladorVeiculoService {
             StatusVeiculo antigo = v.getStatus();
             v.setStatus(antigo.proximo());
             log.info("Veiculo {}: [{}] -> [{}]", v.getNome(), antigo.getDescricao(), v.getStatus().getDescricao());
+            notificarFavoritos(v);
         }
     }
 
