@@ -1,8 +1,20 @@
+import { useState } from 'react'
+import BuscaHorarios from '../components/BuscaHorarios.jsx'
+import ResultadoHorarios from '../components/ResultadoHorarios.jsx'
+
 export default function Home() {
+  // Parâmetros da última busca. Cada clique em "Buscar horários" cria um objeto novo,
+  // então repetir a mesma busca consulta a API de novo.
+  const [consulta, setConsulta] = useState(null)
+
   return (
     <section>
       <h1>Buscar horários</h1>
-      <p className="aviso">Tela em construção (US11T05 e US11T06).</p>
+      <p className="aviso">Escolha a linha e a parada para consultar os horários.</p>
+
+      <BuscaHorarios onBuscar={setConsulta} />
+
+      {consulta && <ResultadoHorarios consulta={consulta} />}
     </section>
   )
 }
