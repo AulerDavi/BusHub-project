@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../services/api.js'
 import Alerta from '../components/Alerta.jsx'
+import StatusLinha from '../components/StatusLinha.jsx'
 
 // Busca GET {base}/{id} para cada id e devolve { [id]: objeto }. Falhas viram "sem nome".
 async function buscarPorIds(base, ids) {
@@ -97,6 +98,7 @@ export default function Favoritas() {
               >
                 {removendoId === f.id ? 'Removendo...' : 'Remover'}
               </button>
+              <StatusLinha linhaId={f.linhaId} compacto />
             </li>
           ))}
         </ul>

@@ -1,0 +1,41 @@
+/* src/styles/status-linha.css */
+.status-linha {
+  margin: 16px 0;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid #dde3e8;
+  border-radius: 12px;
+}
+
+.status-linha-titulo {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.status-linha-valor {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.status-linha-veiculo {
+  margin: 0;
+}
+
+.status-linha-vazio {
+  margin: 0;
+  color: #5b6770;
+}
+
+.status-linha-hora {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: #5b6770;
+}
+
+/* Versão compacta, usada em cada rota favorita */
+.status-linha-compacto {
+  margin: 4px 0 12px;
+  font-size: 0.9rem;
+  color: #5b6770;
+}
