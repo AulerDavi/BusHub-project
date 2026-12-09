@@ -1,58 +1,106 @@
-// src/pages/Favoritas.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
+import { api } from '../services/api.js'
+import Alerta from '../components/Alerta.jsx'
 
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+// Busca GET {base}/{id} para cada id e devolve { [id]: objeto }. Falhas viram "sem nome".
+async function buscarPorIds(base, ids) {
+  const resultados = await Promise.allSettled(ids.map((id) => api.get(`${base}/${id}`)))
+  const mapa = {}
+  resultados.forEach((r, i) => {
+    if (r.status === 'fulfilled' && r.value) mapa[ids[i]] = r.value
+  })
+  return mapa
+}
 
-function authHeaders() {
-  return { Authorization: `Bearer ${localStorage.getItem("token")}` };
+// Completa nome/sentido da linha e nome da parada quando a API só devolve os ids.
+async function enriquecer(lista) {
+  const linhaIds = [...new Set(lista.filter((f) => !f.linhaNome).map((f) => f.linhaId))]
+  const paradaIds = [...new Set(lista.filter((f) => !f.paradaNome).map((f) => f.paradaId))]
+  const [linhas, paradas] = await Promise.all([
+    buscarPorIds('/linhas', linhaIds),
+    buscarPorIds('/paradas', paradaIds),
+  ])
+  return lista.map((f) => ({
+    ...f,
+    linhaNome: f.linhaNome ?? linhas[f.linhaId]?.nome,
+    linhaSentido: f.linhaSentido ?? linhas[f.linhaId]?.sentido,
+    paradaNome: f.paradaNome ?? paradas[f.paradaId]?.nome,
+  }))
+}
+
+function rotulo(f) {
+  const sentido = f.linhaSentido ? ` (${f.linhaSentido})` : ''
+  const linha = f.linhaNome ? `${f.linhaId} - ${f.linhaNome}${sentido}` : `Linha ${f.linhaId}`
+  const parada = f.paradaNome ?? `Parada ${f.paradaId}`
+  return `${linha} → ${parada}`
 }
 
 export default function Favoritas() {
-  const [favoritas, setFavoritas] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [erro, setErro] = useState("");
+  const [favoritas, setFavoritas] = useState([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState(null)
+  const [removendoId, setRemovendoId] = useState(null)
 
   useEffect(() => {
-    fetch(`${API}/rotas-favoritas`, { headers: authHeaders() })
-      .then((r) => {
-        if (!r.ok) throw new Error("Falha ao carregar favoritas");
-        return r.json();
+    let ativo = true
+    api
+      .get('/rotas-favoritas')
+      .then((resposta) => enriquecer(Array.isArray(resposta) ? resposta : []))
+      .then((lista) => {
+        if (ativo) setFavoritas(lista)
       })
-      .then(setFavoritas)
-      .catch((e) => setErro(e.message))
-      .finally(() => setLoading(false));
-  }, []);
+      .catch((e) => {
+        if (ativo) setErro(e)
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [])
 
   async function remover(id) {
-    const r = await fetch(`${API}/rotas-favoritas/${id}`, {
-      method: "DELETE",
-      headers: authHeaders(),
-    });
-    if (r.status === 204) {
-      setFavoritas((lista) => lista.filter((f) => f.id !== id));
-    } else {
-      setErro("Não foi possível remover a rota.");
+    setRemovendoId(id)
+    setErro(null)
+    try {
+      await api.delete(`/rotas-favoritas/${id}`)
+      setFavoritas((lista) => lista.filter((f) => f.id !== id))
+    } catch (e) {
+      setErro(e)
+    } finally {
+      setRemovendoId(null)
     }
   }
 
-  if (loading) return <p>Carregando...</p>;
-
   return (
-    <div>
+    <section>
       <h1>Rotas favoritas</h1>
-      {erro && <p role="alert">{erro}</p>}
-      {favoritas.length === 0 ? (
+
+      {erro && <Alerta>{erro.message || 'Algo deu errado. Tente novamente.'}</Alerta>}
+
+      {carregando ? (
+        <p>Carregando...</p>
+      ) : favoritas.length === 0 ? (
         <p>Você ainda não favoritou nenhuma rota.</p>
       ) : (
-        <ul>
+        <ul className="lista-favoritas">
           {favoritas.map((f) => (
             <li key={f.id}>
-              {f.origem} → {f.destino}
-              <button onClick={() => remover(f.id)}>Remover</button>
+              <span>{rotulo(f)}</span>{' '}
+              <button
+                type="button"
+                className="btn-secundario"
+                onClick={() => remover(f.id)}
+                disabled={removendoId === f.id}
+                aria-label={`Remover ${rotulo(f)} dos favoritos`}
+              >
+                {removendoId === f.id ? 'Removendo...' : 'Remover'}
+              </button>
             </li>
           ))}
         </ul>
       )}
-    </div>
-  );
+    </section>
+  )
 }

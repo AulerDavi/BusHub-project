@@ -37,3 +37,13 @@
   .busca-grade { grid-template-columns: 1fr; }
   .busca .btn-primario { width: 100%; }
 }
+/* Adicione ao final de src/styles/busca.css */
+.busca-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.busca-acoes button:disabled {
+  cursor: not-allowed;
+}

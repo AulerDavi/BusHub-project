@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../services/api.js'
 import Alerta from './Alerta.jsx'
 import CampoSelect from './CampoSelect.jsx'
+import FavoritarButton from './FavoritarButton.jsx'
 import { TIPOS_DIA } from '../utils/tiposDia.js'
 import '../styles/busca.css'
 
@@ -16,6 +17,7 @@ function rotuloLinha(linha) {
 // Formulário de busca: linha -> parada -> tipo de dia -> somente adaptados.
 // Ao enviar, chama onBuscar({ linhaId, paradaId, tipoDia, adaptado }).
 // tipoDia é '' quando o usuário quer todos os dias.
+// Ao lado do botão de buscar fica o botão "Favoritar" (US11T08).
 export default function BuscaHorarios({ onBuscar }) {
   // Linhas (paginadas, com "carregar mais")
   const [linhas, setLinhas] = useState([])
@@ -193,7 +195,15 @@ export default function BuscaHorarios({ onBuscar }) {
         </fieldset>
       </div>
 
-      <button type="submit" className="btn-primario">Buscar horários</button>
+      <div className="busca-acoes">
+        <button type="submit" className="btn-primario">Buscar horários</button>
+        {/* key reseta o estado "Favoritada" quando a linha ou a parada mudam */}
+        <FavoritarButton
+          key={`${linhaId}-${paradaId}`}
+          linhaId={linhaId ? Number(linhaId) : null}
+          paradaId={paradaId ? Number(paradaId) : null}
+        />
+      </div>
     </form>
   )
 }
