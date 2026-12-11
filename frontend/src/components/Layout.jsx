@@ -39,7 +39,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="rodape">MVP Residência Full Stack 5.0</footer>
+      <footer className="rodape">BusHub - Aplicação em Desenvolvimento</footer>
     </div>
   )
 }
